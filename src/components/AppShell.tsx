@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Mail,
-  Box,
+  FolderOpen,
   FileText,
   LogOut,
   Settings,
@@ -30,12 +30,12 @@ export function AppShell({ role, displayName, sessionTitle, children }: AppShell
     ? [
         { href: "/admin/emails", label: "Correspondence", icon: Mail },
         { href: "/admin/characters", label: "Characters", icon: Users },
-        { href: "/admin/artifacts", label: "Evidence", icon: Box },
+        { href: "/admin/artifacts", label: "Files", icon: FolderOpen },
         { href: "/admin/settings", label: "Settings", icon: Settings },
       ]
     : [
         { href: "/inbox", label: "Messages", icon: Mail },
-        { href: "/artifacts", label: "Evidence", icon: Box },
+        { href: "/artifacts", label: "Files", icon: FolderOpen },
         { href: "/notes", label: "Case Log", icon: FileText },
       ];
 

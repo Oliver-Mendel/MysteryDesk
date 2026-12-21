@@ -99,9 +99,11 @@ describe("asymmetric visibility", () => {
   it("infers artifact media type from explicit value or file extension", () => {
     expect(inferArtifactMediaType("https://example.com/photo.jpg?v=1")).toBe("image");
     expect(inferArtifactMediaType("https://example.com/scan.PNG")).toBe("image");
+    expect(inferArtifactMediaType("https://example.com/report.pdf")).toBe("document");
+    expect(inferArtifactMediaType("https://example.com/notes.docx")).toBe("document");
     expect(inferArtifactMediaType("https://example.com/item.glb")).toBe("model");
     expect(inferArtifactMediaType("https://example.com/blob", "image")).toBe("image");
-    expect(inferArtifactMediaType("https://example.com/blob.jpg", "model")).toBe("model");
+    expect(inferArtifactMediaType("https://example.com/blob", "document")).toBe("document");
   });
 
   it("returns stable investigator addresses for partner messaging", () => {

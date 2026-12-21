@@ -30,10 +30,10 @@ export async function GET() {
 }
 
 const createArtifactSchema = z.object({
-  name: z.string().trim().min(1, "Artifact name is required").max(200),
+  name: z.string().trim().min(1, "File name is required").max(200),
   description: z.string().max(5000).default(""),
-  model_url: z.string().url("Please upload a valid .glb/.gltf model or picture."),
-  media_type: z.enum(["model", "image"]).optional(),
+  model_url: z.string().url("Please upload a valid file or paste its URL."),
+  media_type: z.enum(["model", "image", "document"]).optional(),
   supports_uv_light: z.boolean().default(false),
 });
 
@@ -48,13 +48,15 @@ export async function POST(request: Request) {
     const parsed = createArtifactSchema.safeParse(json);
     if (!parsed.success) {
       return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || "Invalid artifact data." },
+        { error: parsed.error.issues[0]?.message || "Invalid file data." },
         { status: 400 }
       );
     }
 
     const supabase = getSupabaseAdmin();
-    const mediaType = inferArtifactMediaType(parsed.data.model_url, parsed.data.media_type);
+    const detectedType = inferArtifactMediaType(parsed.data.model_url, parsed.data.media_type);
+    // Keep DB column within ('model', 'image') constraint; document type is inferred from URL extension
+    const dbMediaType = detectedType === "image" ? "image" : "model";
     const { data, error } = await supabase
       .from("artifacts")
       .insert({
@@ -62,8 +64,8 @@ export async function POST(request: Request) {
         name: parsed.data.name,
         description: parsed.data.description,
         model_url: parsed.data.model_url,
-        media_type: mediaType,
-        supports_uv_light: mediaType === "model" ? parsed.data.supports_uv_light : false,
+        media_type: dbMediaType,
+        supports_uv_light: detectedType === "model" ? parsed.data.supports_uv_light : false,
       })
       .select("*, hotspots(*), deliveries:artifact_deliveries(*)")
       .single();

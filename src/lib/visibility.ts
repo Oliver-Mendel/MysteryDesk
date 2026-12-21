@@ -53,10 +53,16 @@ export function isDeliveryUnboxedForPlayer(
 export function inferArtifactMediaType(
   url: string,
   explicitType?: string | null
-): "model" | "image" {
-  if (explicitType === "image" || explicitType === "model") return explicitType;
+): "model" | "image" | "document" {
   const clean = url.split("?")[0].toLowerCase();
   if (/\.(png|jpe?g|webp|gif|bmp|avif)$/.test(clean)) return "image";
+  if (/\.(glb|gltf)$/.test(clean)) return "model";
+  if (/\.(pdf|txt|doc|docx|rtf|csv|xls|xlsx|ppt|pptx|md|zip|mp3|wav|m4a|mp4|mov)$/.test(clean)) {
+    return "document";
+  }
+  if (explicitType === "image" || explicitType === "model" || explicitType === "document") {
+    return explicitType;
+  }
   return "model";
 }
 

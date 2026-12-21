@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } fr
 import {
   Box,
   Crosshair,
+  ExternalLink,
+  FileText,
   Image as ImageIcon,
   PackageCheck,
   Save,
@@ -112,10 +114,16 @@ export default function AdminArtifactsPage() {
     setError(null);
     const isImage =
       file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name);
+    const isModel = /\.(glb|gltf)$/i.test(file.name);
+    const detectedType: ArtifactMediaType = isImage
+      ? "image"
+      : isModel
+      ? "model"
+      : "document";
     try {
       const formData = new FormData();
       formData.append("file", file);
-      formData.append("folder", isImage ? "images" : "models");
+      formData.append("folder", isImage ? "images" : isModel ? "models" : "documents");
       const res = await fetch("/api/admin/upload", {
         method: "POST",
         body: formData,
@@ -126,11 +134,17 @@ export default function AdminArtifactsPage() {
         return;
       }
       setModelUrl(data.url);
-      setMediaType(isImage ? "image" : "model");
+      setMediaType(detectedType);
       if (!name.trim()) {
-        setName(file.name.replace(/\.(glb|gltf|png|jpe?g|webp|gif|bmp|avif)$/i, ""));
+        setName(file.name.replace(/\.[^.]+$/, ""));
       }
-      setNotice(isImage ? "Picture uploaded!" : "3D model uploaded!");
+      setNotice(
+        detectedType === "image"
+          ? "Photo uploaded!"
+          : detectedType === "model"
+          ? "3D model uploaded!"
+          : "Document uploaded!"
+      );
     } finally {
       setUploading(false);
       e.target.value = "";
@@ -274,9 +288,10 @@ export default function AdminArtifactsPage() {
   return (
     <div className="mx-auto max-w-6xl p-4 sm:p-6">
       <header className="mb-6">
-        <h2 className="text-xl font-semibold">Evidence &amp; Mailing</h2>
+        <h2 className="text-xl font-semibold">Files &amp; Distribution</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
-          Upload pictures (.png, .jpg, .webp) or 3D models (.glb, .gltf), place optional clue pins on 3D models, and mail them to investigators.
+          Upload documents (PDF, DOC, TXT, etc.), photos, or 3D models (.glb/.gltf). You can send
+          them directly from here or attach them when sending an email.
         </p>
       </header>
 
@@ -298,18 +313,17 @@ export default function AdminArtifactsPage() {
             onSubmit={handleCreateArtifact}
             className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
           >
-            <h3 className="mb-3 text-sm font-semibold">Add Evidence (Picture or 3D)</h3>
+            <h3 className="mb-3 text-sm font-semibold">Upload to Files</h3>
             <div className="space-y-3">
               <div>
                 <label className="mb-1 block text-xs text-[var(--muted)]">
-                  Upload Picture or .glb / .gltf
+                  Document, Photo, or 3D Model
                 </label>
                 <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] px-3 py-3 text-xs text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--text)]">
-                  <Upload className="h-4 w-4 text-[var(--accent)]" />
-                  {uploading ? "Uploading…" : "Choose Picture or 3D File"}
+                  <Upload className="h-4 w-4 text-blue-400" />
+                  {uploading ? "Uploading…" : "Choose Any File"}
                   <input
                     type="file"
-                    accept=".glb,.gltf,.png,.jpg,.jpeg,.webp,.gif,model/gltf-binary,model/gltf+json,image/*"
                     className="hidden"
                     disabled={uploading}
                     onChange={handleModelUpload}
@@ -318,31 +332,43 @@ export default function AdminArtifactsPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs text-[var(--muted)]">Type</label>
-                <div className="grid grid-cols-2 gap-2">
+                <label className="mb-1 block text-xs text-[var(--muted)]">File Type</label>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMediaType("document")}
+                    className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-medium ${
+                      mediaType === "document"
+                        ? "border-[var(--accent)] bg-[var(--accent-dim)] text-blue-200"
+                        : "border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]"
+                    }`}
+                  >
+                    <FileText className="h-3 w-3" />
+                    Doc
+                  </button>
                   <button
                     type="button"
                     onClick={() => setMediaType("image")}
-                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
+                    className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-medium ${
                       mediaType === "image"
                         ? "border-[var(--accent)] bg-[var(--accent-dim)] text-blue-200"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]"
                     }`}
                   >
-                    <ImageIcon className="h-3.5 w-3.5" />
-                    Picture
+                    <ImageIcon className="h-3 w-3" />
+                    Photo
                   </button>
                   <button
                     type="button"
                     onClick={() => setMediaType("model")}
-                    className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium ${
+                    className={`flex items-center justify-center gap-1 rounded-xl border px-2 py-1.5 text-[11px] font-medium ${
                       mediaType === "model"
                         ? "border-[var(--accent)] bg-[var(--accent-dim)] text-blue-200"
                         : "border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]"
                     }`}
                   >
-                    <Box className="h-3.5 w-3.5" />
-                    3D Model
+                    <Box className="h-3 w-3" />
+                    3D
                   </button>
                 </div>
               </div>
@@ -431,9 +457,11 @@ export default function AdminArtifactsPage() {
                         <p className="truncate text-sm font-medium">{art.name}</p>
                         <p className="text-[11px] text-[var(--muted)]">
                           {inferArtifactMediaType(art.model_url, art.media_type) === "image"
-                            ? "Picture"
+                            ? "Photo"
+                            : inferArtifactMediaType(art.model_url, art.media_type) === "document"
+                            ? "Document"
                             : `3D Model · ${art.hotspots?.length || 0} pin(s)`}{" "}
-                          · {art.deliveries?.length || 0} delivery(ies)
+                          · {art.deliveries?.length || 0} sent
                         </p>
                       </button>
                       <button
@@ -494,6 +522,20 @@ export default function AdminArtifactsPage() {
                     alt={selected.name}
                     className="mx-auto max-h-[380px] w-auto rounded-lg object-contain"
                   />
+                </div>
+              ) : inferArtifactMediaType(selected.model_url, selected.media_type) === "document" ? (
+                <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--bg)] py-12 text-center">
+                  <FileText className="mb-3 h-10 w-10 text-blue-400" />
+                  <p className="text-sm font-medium">{selected.name}</p>
+                  <a
+                    href={selected.model_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-3 py-1.5 text-xs hover:border-[var(--accent)]"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Open Document
+                  </a>
                 </div>
               ) : (
                 <>

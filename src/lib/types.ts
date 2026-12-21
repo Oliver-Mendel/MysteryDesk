@@ -4,7 +4,7 @@ export type TargetRole = "player_a" | "player_b" | "both";
 export type EmailStatus = "draft" | "sent";
 export type EmailDirection = "npc_to_player" | "player_to_npc" | "player_to_player";
 export type DeliveryStatus = "in_transit" | "delivered";
-export type ArtifactMediaType = "model" | "image";
+export type ArtifactMediaType = "model" | "image" | "document";
 export type ContactVisibility = "none" | "player_a" | "player_b" | "both";
 
 export interface EmailAttachment {
