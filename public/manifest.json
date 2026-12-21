@@ -1,11 +1,11 @@
 {
-  "name": "Case Terminal",
-  "short_name": "Case Terminal",
-  "description": "Secure investigative correspondence and 3D evidence portal.",
+  "name": "DetectiveConnect",
+  "short_name": "DetectiveConnect",
+  "description": "Investigative correspondence, case log, and evidence management.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#070b12",
-  "theme_color": "#070b12",
+  "background_color": "#060a10",
+  "theme_color": "#060a10",
   "icons": [
     {
       "src": "/icon.svg",

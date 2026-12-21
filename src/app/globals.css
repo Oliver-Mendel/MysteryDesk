@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #070b12;
-  --surface: #0d1420;
-  --surface-2: #141e30;
-  --border: #223047;
-  --text: #e8eef7;
-  --muted: #8296b2;
-  --accent: #3b82f6;
-  --accent-dim: rgba(59, 130, 246, 0.14);
-  --badge: #c9a24b;
-  --danger: #ef6363;
+  --bg: #060a10;
+  --surface: #0b111b;
+  --surface-2: #121c2b;
+  --border: #1f2e45;
+  --text: #edf2f8;
+  --muted: #7e93ad;
+  --accent: #2563eb;
+  --accent-dim: rgba(37, 99, 235, 0.16);
+  --badge: #c5a044;
+  --danger: #e55353;
   --uv: #8b5cf6;
 }
 
@@ -27,6 +27,10 @@ body {
   min-height: 100dvh;
 }
 
+.dc-header-bar {
+  background: linear-gradient(180deg, rgba(18, 28, 43, 0.96) 0%, rgba(11, 17, 27, 0.96) 100%);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -37,6 +41,6 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2f3644;
+  background: #253650;
   border-radius: 999px;
 }
